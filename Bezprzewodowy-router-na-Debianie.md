@@ -403,15 +403,15 @@ Powinniśmy otrzymać mniej więcej komunikat
 
 **firewall.service - firewall**
 
-   **Loaded: loaded (/etc/systemd/system/firewall.service; enabled; vendor preset:**
+**Loaded: loaded (/etc/systemd/system/firewall.service; enabled; vendor preset:**
 
-   **'''Active: active (exited)''' since Thu 2017-03-16 16:24:03 CET; 1min 44s ago**
+**'''Active: active (exited)''' since Thu 2017-03-16 16:24:03 CET; 1min 44s ago**
 
- **Main PID: 525 (code=exited, status=0/SUCCESS)**
+**Main PID: 525 (code=exited, status=0/SUCCESS)**
 
-    **Tasks: 0 (limit: 4915)**
+**Tasks: 0 (limit: 4915)**
 
-   **CGroup: /system.slice/firewall.service**
+**CGroup: /system.slice/firewall.service**
 
 **'''mar 16 16:24:03 debian systemd[1]: Started firewall.'''**
 
