@@ -12,7 +12,7 @@ Jest on na standardowym wyposażeniu Linuksów z jądrem 2.4 i wyższych.
 
 W jądrze przechodzimy do gałęzi:
 
-Device Drivers  --->
+           Device Drivers  --->
 
                         Networking support  --->       
 
