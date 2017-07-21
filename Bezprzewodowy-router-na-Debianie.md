@@ -327,97 +327,42 @@ Skrypt zaawansowany przykład:
     iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH ACK -j LOG --log-prefix "ACK scan: "
     iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH ACK -j DROP # Metoda ACK (nmap -sA)
 
-#OCHRONA PRZED SKANOWANIEM FIN SCAN
-iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH FIN -j LOG --log-prefix "FIN scan: "
-iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH FIN -j DROP # Skanowanie FIN (nmap -sF)
+    #OCHRONA PRZED SKANOWANIEM FIN SCAN
+    iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH FIN -j LOG --log-prefix "FIN scan: "
+    iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH FIN -j DROP # Skanowanie FIN (nmap -sF)
 
-#OCHRONA PRZED SKANOWANIEM XMAS TREE SCAN
-iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH PSH -j LOG --log-prefix "Xmas scan: "
-iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH FIN,URG,PSH -j DROP # Metoda Xmas Tree (nmap -sX)
+    #OCHRONA PRZED SKANOWANIEM XMAS TREE SCAN
+    iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH PSH -j LOG --log-prefix "Xmas scan: "
+    iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH FIN,URG,PSH -j DROP # Metoda Xmas Tree (nmap -sX)
 
-#OCHRONA PRZED SKANOWANIEM NULL SCAN
-iptables -A INPUT -m conntrack --ctstate INVALID -p tcp ! --tcp-flags SYN,RST,ACK,FIN,PSH,URG SYN,RST,ACK,FIN,PSH,URG -j LOG --log-prefix "Null scan: "
+    #OCHRONA PRZED SKANOWANIEM NULL SCAN
+    iptables -A INPUT -m conntrack --ctstate INVALID -p tcp ! --tcp-flags SYN,RST,ACK,FIN,PSH,URG SYN,RST,ACK,FIN,PSH,URG -j LOG --log-prefix "Null scan: "
 
-#OCHRONA PRZED ATAKIEM Dos
-iptables -A INPUT -m conntrack --ctstate INVALID -p tcp ! --tcp-flags SYN,RST,ACK,FIN,PSH,URG SYN,RST
-iptables -N syn-flood
-iptables -A INPUT -p tcp --syn -j syn-flood
-iptables -A syn-flood -m limit --limit 1/s --limit-burst 4 -j RETURN
-iptables -A syn-flood -m limit --limit 1/s --limit-burst 4 -j LOG --log-prefix "SYN-flood: "
-iptables -A syn-flood -j DROP
+    #OCHRONA PRZED ATAKIEM Dos
+    iptables -A INPUT -m conntrack --ctstate INVALID -p tcp ! --tcp-flags SYN,RST,ACK,FIN,PSH,URG SYN,RST
+    iptables -N syn-flood
+    iptables -A INPUT -p tcp --syn -j syn-flood
+    iptables -A syn-flood -m limit --limit 1/s --limit-burst 4 -j RETURN
+    iptables -A syn-flood -m limit --limit 1/s --limit-burst 4 -j LOG --log-prefix "SYN-flood: "
+    iptables -A syn-flood -j DROP
 
-# OCHRONA PRZED ATAKIEM PING OF DEATH 
-iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s -j LOG --log-prefix "Ping: "
-iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s -j ACCEPT # Ping of death
+    # OCHRONA PRZED ATAKIEM PING OF DEATH 
+    iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s -j LOG --log-prefix "Ping: "
+    iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s -j ACCEPT # Ping of death
 
-# ZABLOKOWANIE PINGOWANIA
-iptables -A INPUT -p icmp --icmp-type echo-request -j REJECT --reject-with icmp-host-unreachable
+    # ZABLOKOWANIE PINGOWANIA
+    iptables -A INPUT -p icmp --icmp-type echo-request -j REJECT --reject-with icmp-host-unreachable
 
-# BLOKOWANIE TELNETU
-iptables -A OUTPUT -p tcp --dport telnet -j REJECT
-iptables -A INPUT -p tcp --dport telnet -j REJECT
+    # BLOKOWANIE TELNETU
+    iptables -A OUTPUT -p tcp --dport telnet -j REJECT
+    iptables -A INPUT -p tcp --dport telnet -j REJECT
 
-#ZAPIS DO LOGA ODRZUCONYCH PAKIETÓW PRZYCHODZĄCYCH W KATALOGU var/log/messages
-iptables -N LOGGING
-iptables -A INPUT -j LOGGING
-iptables -A LOGGING -m limit --limit 2/min -j LOG --log-prefix "IPTables-Dropped: " --log-level 4
-iptables -A LOGGING -j DROP
+    #ZAPIS DO LOGA ODRZUCONYCH PAKIETÓW PRZYCHODZĄCYCH W KATALOGU var/log/messages
+    iptables -N LOGGING
+    iptables -A INPUT -j LOGGING
+    iptables -A LOGGING -m limit --limit 2/min -j LOG --log-prefix "IPTables-Dropped: " --log-level 4
+    iptables -A LOGGING -j DROP
 
-
-
-Na początek tworzymy tworzymy plik zawierający regułki dla IPv4 czyli to czego używamy na codzień:
-nano /usr/local/bin/firewall
-Dlaczego akurat w tym miejscu? Ponieważ w systemach uniksowych, folder /usr/local/ jest właściwym miejscem na programy spoza systemu bazowego o czym niestety twórcy "Linuksów" zapomnieli.
-Ponieważ lista reguł iptables jest dosyć długa, dla wygody Twojej i mojej zamieściłem ją w tym pliku.
-Następnie zmieniamy prawa dostępu do skryptu:
-chown root:root /usr/local/bin/firewall
-i dajemy prawo do uruchamiania:
-chmod u+x /usr/local/bin/firewall
-Skrypt wczytamy wydając polecenie:
-firewall
-Jeśli okaże się, że firewall zablokował Ci dostęp do routera, wystarczy go zresetować aby przywrócić do niego dostęp. Jeśli wszystko jest w porządku, kopiujemy go do folderu z którego będzie automatycznie uruchamiany podczas startu systemu.
-cp /usr/local/bin/firewall /etc/network/if-pre-up.d/firewall
-Wszystkie skrypty znajdujące się w tym folderze zostaną wykonane PRZED uruchomieniem sieci co w przypadku firewalla jest zdecydowanie dobrym pomysłem.
-Mało kto pamięta o przygotowaniu firewalla dla IPv6, ponieważ jest jeszcze bardzo rzadko używany, mimo to wiele demonów uruchamianych w systemach unixowych nasłuchuje na adresach IPv4 oraz IPv6. Przezorny zawsze zabezpieczony więc i my się przygotujmy. Podobnie jak wcześniej, tworzymy plik:
-nano /etc/network/if-pre-up.d/ip6firewall
-Wklejamy zawartość (pod warunkiem, że naprawdę nie korzystamy z IPv6):
-#!/bin/sh
-IPTABLES=/sbin/ip6tables
-# kasowanie starych zasad i ustawianie domyślnych reguł w łańcuchach jako DROP
-echo "[+] Kasowanie starych reguł..."
-$IPTABLES -F
-$IPTABLES -X
-$IPTABLES -P INPUT DROP
-$IPTABLES -P OUTPUT DROP
-$IPTABLES -P FORWARD DROP
-$IPTABLES -t mangle -P PREROUTING DROP
-$IPTABLES -t mangle -P POSTROUTING DROP
-I nadajemy odpowiednie prawa:
-chown root:root /etc/network/if-pre-up.d/ip6firewall
-chmod u+x /etc/network/if-pre-up.d/ip6firewall
-Firewall gotowy, to teraz zajmiemy się pozostałymi usługami działającymi na naszym routerze.
-Na początek serwer SSH. Domyślnie uruchamiany jest w Debianie z prawem do logowania się roota co jest wysoce niewskazane. Otwieramy plik /etc/ssh/sshd_config i linijkę
-PermitRootLogin yes
-poprawiamy na
-PermitRootLogin no
-/etc/init.d/ssh restart
-Logowanie się za pomocą kluczy dramatycznie zwiększa bezpieczeństwo serwera SSH. Jak to zrobić opisałem tutaj.
-Przystawmy szklankę do ściany...
-Domyślnie Debian uruchamia kilka usług. Są to serwery ssh,exim4, portmap i rpc.bind. Żeby dowiedzieć się jakie usługi nasłuchują w sieci, wydajemy polecenie:
-netstat -untap
-SSHD jest raczej niezbędny. Exim nasłuchuje na pętli zwrotnej lo więc jest nieszkodliwy. Reszta do niczego nam się nie przyda a do tego pod względem bezpieczeństwa cieszy się raczej wątpliwą sławą. Wobec tego wyłączymy im automatyczny start razem z systemem.
-update-rc.d nfs-common remove
-update-rc.d rpc.statd remove
-update-rc.d portmap remove
-
-Jeszcze tylko zmieniamy klika ustawień jądra dopisując do pliku /etc/sysctl.d/local.conf kilka linijek:
-net.ipv4.conf.default.rp_filter=1
-net.ipv4.conf.all.rp_filter=1
-net.ipv4.conf.all.send_redirects = 0
-net.ipv4.conf.all.accept_source_route = 0
-net.ipv6.conf.all.accept_source_route = 0
-Wydajemy polecenie:
-sysctl -p /etc/sysctl.d/local.conf
 Router powinien działać i być jako tako zabezpieczony.
 
 
