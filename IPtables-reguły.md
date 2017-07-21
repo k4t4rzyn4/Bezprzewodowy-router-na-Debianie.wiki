@@ -71,7 +71,7 @@ Jeżeli działa nasz upragniony program możemy zabrać się do pracy.
 Jak rozchodzą się pakiety ??
 
  
-
+![](http://www.physd.amu.edu.pl/~m_jurga/pld/firewall/Firewall_pliki/image002.jpg)
  
 
  
