@@ -280,60 +280,52 @@ Następnie sprawdzamy czy działają nasze reguły w iptables wpisując:
 
 Powinny wyświetlić się nam nasze reguły. Ponadto możemy sprawdzić status firewalla wpisując:
 
-**systemctl status firewall.service**
+    systemctl status firewall.service
 
-Powinniśmy otrzymać mniej więcej komunikat
+Powinniśmy otrzymać mniej więcej komunikat:
 
-**firewall.service - firewall**
-
-**Loaded: loaded (/etc/systemd/system/firewall.service; enabled; vendor preset:**
-
-**'''Active: active (exited)''' since Thu 2017-03-16 16:24:03 CET; 1min 44s ago**
-
-**Main PID: 525 (code=exited, status=0/SUCCESS)**
-
-**Tasks: 0 (limit: 4915)**
-
-**CGroup: /system.slice/firewall.service**
-
-**'''mar 16 16:24:03 debian systemd[1]: Started firewall.'''**
+    firewall.service - firewall
+    Loaded: loaded (/etc/systemd/system/firewall.service; enabled; vendor preset:
+    '''Active: active (exited)''' since Thu 2017-03-16 16:24:03 CET; 1min 44s ago
+    Main PID: 525 (code=exited, status=0/SUCCESS)
+    Tasks: 0 (limit: 4915)
+    CGroup: /system.slice/firewall.service
+    '''mar 16 16:24:03 debian systemd[1]: Started firewall.'''
 
 Komunikaty **Active: active (exited) i mar 16 16:24:03 debian systemd[1]: Started firewall**. oznaczają że usługa **firewall.service** działa prawidłowo.
 
-Skrypt zaawansowany
+Skrypt zaawansowany przykład:
 
-#!/bin/bash
- 
-  ### BEGIN INIT INFO
-# Provides:          firewall.sh
-# Required-Start:    $local_fs $remote_fs
-# Required-Stop:     $local_fs $remote_fs
-# Default-Start:     2 3 4 5
-# Default-Stop:      0 1 6
-# Short-Description: Start daemon at boot time
-# Description:       Enable service provided by daemon.
-### END INIT INFO
+    #!/bin/bash
+    ### BEGIN INIT INFO
+    # Provides:          firewall.sh
+    # Required-Start:    $local_fs $remote_fs
+    # Required-Stop:     $local_fs $remote_fs
+    # Default-Start:     2 3 4 5
+    # Default-Stop:      0 1 6
+    # Short-Description: Start daemon at boot time
+    # Description:       Enable service provided by daemon.
+    ### END INIT INFO
 
+    # CZYSZCZENIE STARYCH REGUŁ
+    iptables -F
+    iptables -X
+    iptables -F -t nat
+    iptables -X -t nat
+    iptables -F -t filter
+    iptables -X -t filter
 
-# CZYSZCZENIE STARYCH REGUŁ
-iptables -F
-iptables -X
-iptables -F -t nat
-iptables -X -t nat
-iptables -F -t filter
-iptables -X -t filter
+    # USTAWIENIE POLITYKI DZIAŁANIA
+    iptables -P INPUT DROP
+    iptables -P FORWARD DROP
+    iptables -P OUTPUT ACCEPT
+    iptables -A INPUT -i lo -j ACCEPT
+    iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+    iptables -A INPUT -p icmp --icmp-type echo-request -j REJECT --reject-with icmp-host-unreachable
 
-# USTAWIENIE POLITYKI DZIAŁANIA
-iptables -P INPUT DROP
-iptables -P FORWARD DROP
-iptables -P OUTPUT ACCEPT
-iptables -A INPUT -i lo -j ACCEPT
-iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-iptables -A INPUT -p icmp --icmp-type echo-request -j REJECT --reject-with icmp-host-unreachable
-
-# OCHRONA PRZED SKANOWANIEM ACK SCAN
-iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH ACK -j LOG --log-prefix "ACK scan: "
-iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH ACK -j DROP # Metoda ACK (nmap -sA)
+    # OCHRONA PRZED SKANOWANIEM ACK SCAN
+    iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH ACK -j LOG --log-prefix "ACK scan: "
+    iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH ACK -j DROP # Metoda ACK (nmap -sA)
 
 #OCHRONA PRZED SKANOWANIEM FIN SCAN
 iptables -A INPUT -m conntrack --ctstate NEW -p tcp --tcp-flags SYN,RST,ACK,FIN,URG,PSH FIN -j LOG --log-prefix "FIN scan: "
