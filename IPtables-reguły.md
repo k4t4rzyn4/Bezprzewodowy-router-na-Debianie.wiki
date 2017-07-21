@@ -38,7 +38,7 @@ Musimy zainstalować je ze źródeł.
 
  
 
-# cp iptables-1.2.11.tar.bz2 /usr/src
+                  #cp iptables-1.2.11.tar.bz2 /usr/src
 
  
 
@@ -46,7 +46,7 @@ Rozpakowujemy:
 
  
 
-# tar –xjvf iptables-1.2.11.tar.bz2
+                  #tar –xjvf iptables-1.2.11.tar.bz2
 
  
 
@@ -54,9 +54,11 @@ Czas na kompilacje i instalacje:
 
  
 
-# cd iptables-1.2.11
-# make KERNEL_DIR=/usr/src/linux-2.4.26
-# make install KERNEL_DIR=/usr/src/linux-2.4.26
+                   #cd iptables-1.2.11
+
+                   #make KERNEL_DIR=/usr/src/linux-2.4.26
+
+                   #make install KERNEL_DIR=/usr/src/linux-2.4.26
 
  
 
