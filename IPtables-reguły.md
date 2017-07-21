@@ -98,8 +98,6 @@ Możliwe stany dla –j to:
 
 [Uwaga: Wielkość liter ma znaczenie!!!]
 
- 
-
 Oczywiście to nie są wszystkie reguły – patrz man iptables J
 
 Iptables, w porównaniu ze Ipchains posiada rozbudowane możliwości kontroli bitów pola KOD z nagłówka TCP.
@@ -108,116 +106,7 @@ O ile Ipchains wykorzystywał tylko kontrolę bitu SYN, to Iptables może kontro
 
 **URG, SYN, PSH, FIN, ACK, RST**
 
- 
-
 Numery portów z jakich korzystają poszczególne protokoły możemy odnaleźć w pliku /etc/services 
-
-Najpopularniejsze z nich to:
-
-port
-	
-protokół
-	
-
-aplikacja
-
-7
-	
-
-tcp/udp
-	
-
-echo
-
-20
-	
-
-tcp/udp
-	
-
-ftp-data
-
-21
-	
-
-tcp/udp
-	
-
-ftp
-
-22
-	
-
-tcp/udp
-	
-
-ssh
-
-23
-	
-
-tcp/udp
-	
-
-telnet
-
-25
-	
-
-tcp
-	
-
-smtp
-
-53
-	
-
-tcp/udp
-	
-
-DNS
-
-80
-	
-
-tcp/udp
-	
-
-WWW
-
-110
-	
-
-tcp/udp
-	
-
-pop3
-
-113
-	
-
-tcp
-	
-
-auth.
-
-119
-	
-
-tcp
-	
-
-NNTP
-
-443
-	
-
-tcp/udp
-	
-
-SSL
-
- 
 
 W iptables mamy jeszcze bardzo ważną opcję:
 
