@@ -10,15 +10,63 @@ I instalujemy jądro i niezbędne oprogramowanie:
 **aptitude -t squeeze-backports install linux-image-3.2.0-0.bpo.4-486 firmware-atheros**
 
 Oczywiście jeśli Twoja karta nie bazuje na chipsecie Atherosa, zamiast firmware-atheros wpisz właściwą nazwę producenta.
-Więcej nie będziemy korzystać z backportów, więc możemy skasować wcześniejszy dopisek i kolejny razodświeżamy repozytoria:
-aptitude update
-Hostapd jest programem kontrolującym pracę karty WI-FI w trybie punktu dostępu.
-aptitude install hostapd
-Tworzymy jego plik konfiguracyjny
-nano /etc/hostapd/hostapd.conf
-i wklejamy zawartość tego pliku.
-W pliku /etc/default/hostapd dopisujemy:
-DAEMON_CONF="/etc/hostapd/hostapd.conf"
+Więcej nie będziemy korzystać z backportów, więc możemy skasować wcześniejszy dopisek i kolejny raz odświeżamy repozytoria:
+
+**aptitude update**
+
+**Hostapd** jest programem kontrolującym pracę karty WI-FI w trybie punktu dostępu.
+
+**aptitude install hostapd**
+
+Tworzymy jego plik konfiguracyjny:
+
+**nano /etc/hostapd/hostapd.conf**
+
+i wklejamy zawartość:
+
+**# tego i następnego zazwyczaj nie trzeba zmieniać**
+**interface=wlan0**
+**driver=nl80211**
+**ssid=Nazwa-SSID**
+**# jeśli podamy nazwę kraju, wówczas karta przystosuje swoją moc**
+**# do dopuszczalnej w danym kraju**
+**country_code=PL**
+**# poniższe wpisujemy, jeśli wpisaliśmy powyższe ;-)**
+**ieee80211d=1**
+**# tryb 54g**
+**hw_mode=g**
+**# numer kanału**
+**channel=11**
+**# sposób autoryzacji**
+**# 0 autryzacja otwarta**
+**# 1 za pomocą współdzielonego klucza**
+**auth_algs=1**
+**# 1 ukryj SSID**
+**# 2 pokaż SSID (kodowanie w ASCII)**
+**# 0 nie ukrywaj SSID**
+**ignore_broadcast_ssid=0**
+**# szyfrowanie**
+**# 1 WPA**
+**# WPA2**
+**wpa=2**
+**wpa_passphrase=hasło-dostępu-do-sieci**
+**# szczegóły szyfrowania, jeśli nie musisz to nie zmieniaj (chyba, że wiesz co robisz)**
+**# szczegóły tutaj:**
+**# http://hostap.epitest.fi/gitweb/gitweb.cgi?p=hostap.git;a=blob_plain;f=hostapd/hostapd.conf**
+**# ale jak to z linuksową dokumentacją, odrobinę nieaktualna ;-)**
+**wpa_key_mgmt=WPA-PSK**
+**wpa_pairwise=TKIP CCMP**
+**rsn_pairwise=TKIP CCMP**
+**# zmniejszenie częstotliwości logowania. Istotne przy instalacji systemu na pamięci flash**
+**logger_syslog=4**
+**logger_syslog_level=4**
+**logger_stdout=4**
+**logger_stdout_level=4**
+
+W pliku **/etc/default/hostapd** dopisujemy:
+
+**DAEMON_CONF="/etc/hostapd/hostapd.conf"**
+
 Ponieważ obsługa karty pojawiła się już w systemie, czas na jej konfigurację. W pliku /etc/network/interfaces dopisujemy sekcję:
 auto wlan0
 iface wlan0 inet static
