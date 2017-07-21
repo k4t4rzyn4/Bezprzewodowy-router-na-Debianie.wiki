@@ -377,7 +377,7 @@ W edytorze **Nano** wyświetli nam się pusty dokument tam wklejamy skrypt usłu
 
 **ExecStart=/etc/systemd/system/firewall start**
 
-**ExecStop=/etc/systemd/system/firewall stop **
+**ExecStop=/etc/systemd/system/firewall stop**
 
 **[Install]**
 
