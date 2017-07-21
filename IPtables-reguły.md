@@ -142,4 +142,10 @@ Korzystając z flagi –m możemy udostępnić ftp dla użytkowników pasywnych.
 
 Nie sposób wymienić wszystkich opcji iptables i możliwości ustawień.
 
-Każdy administrator musi dopasować firewalla do swoich potrzeb. 
+Każdy administrator musi dopasować firewalla do swoich potrzeb.
+
+Displaying the Status of Your Firewall:
+
+Type the following command as root:
+
+    iptables -L -n -v
