@@ -1,9 +1,14 @@
-No to zaczynamy!
-W pliku /etc/apt/sources.list dopisujemy repozytorium backportów:
-deb http://backports.debian.org/debian-backports squeeze-backports main contrib non-free
+### No to zaczynamy!
+W pliku **/etc/apt/sources.list** dopisujemy repozytorium backportów:
+
+**deb http://backports.debian.org/debian-backports squeeze-backports main contrib non-free**
+
 I instalujemy jądro i niezbędne oprogramowanie:
-aptitude update
-aptitude -t squeeze-backports install linux-image-3.2.0-0.bpo.4-486 firmware-atheros
+
+**aptitude update**
+
+**aptitude -t squeeze-backports install linux-image-3.2.0-0.bpo.4-486 firmware-atheros**
+
 Oczywiście jeśli Twoja karta nie bazuje na chipsecie Atherosa, zamiast firmware-atheros wpisz właściwą nazwę producenta.
 Więcej nie będziemy korzystać z backportów, więc możemy skasować wcześniejszy dopisek i kolejny razodświeżamy repozytoria:
 aptitude update
